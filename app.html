@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เงินของฉัน</title>
+<meta name="claude:search" content="แอปจดหนี้ รายรับ และรายจ่ายภาษาไทย กดออกมาแล้วหนี้เพิ่ม จ่ายหนี้แล้วหนี้ลด และสรุปรายเดือนเทียบกับเดือนก่อน">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14332d;--mute:#5d736e;--line:#cfddd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1d1a;--card:#172925;--ink:#e3efeb;--mute:#93aaa4;--line:#2c433d}}
+:root[data-theme="dark"]{--bg:#0f1d1a;--card:#172925;--ink:#e3efeb;--mute:#93aaa4;--line:#2c433d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+button{cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:16px}
+.form{display:grid;gap:8px;margin:8px 0}
+.big{font-size:32px;font-weight:600;margin:0 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mute)}
+.row button{width:auto;padding:4px 10px;margin-left:8px}
+h2{font-size:17px;margin:20px 0 4px}
+:root,:root[data-theme]{--hero:#3d35a8}
+:root{--bg:#f3f2fb;--card:#fff;--ink:#1e1b3a;--mute:#6d6a89;--line:#e4e2f2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121022;--card:#1d1a33;--ink:#eceaff;--mute:#a19dc2;--line:#322e52}}
+:root[data-theme="dark"]{--bg:#121022;--card:#1d1a33;--ink:#eceaff;--mute:#a19dc2;--line:#322e52}
+main{padding-bottom:100px}
+nav{position:fixed;z-index:2;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{border:0;border-radius:14px;font-weight:600}
+button.on{background:var(--hero);color:#fff;border-color:var(--hero)}
+input,select,button{border-radius:12px;padding:13px}
+#debt>div:first-child{background:var(--hero);color:#fff;border-radius:22px 22px 0 0;padding:20px 20px 0}
+#total{background:var(--hero);color:#fff;border-radius:0 0 22px 22px;padding:0 20px 18px;font-size:42px}
+#debts>div,#report,#list,.form{background:var(--card);border-radius:18px;padding:6px 16px;margin:12px 0}
+.form{padding:14px}
+#debts .row{border:0}
+#debts .row:first-child{font-size:19px;font-weight:600}
+#debts .row:first-child button{font-size:13px;font-weight:400;border:0;color:var(--mute)}
+#debts .row:last-child button{width:100%;margin:0;border:0;font-weight:600;background:#ffe4dc;color:#a8321a}
+#debts .row:last-child button+button{background:#d9f5e5;color:#0d6b42}
+#list:empty{display:none}
+#amt{font-size:28px;font-weight:600;text-align:center}
+.row:last-child{border:0}
+</style>
+</head>
+<body>
+<main>
+<nav><button data-t="debt">💳 หนี้</button><button data-t="add">✏️ จด</button><button data-t="sum">📊 สรุป</button></nav>
+
+<section id="debt">
+<div>หนี้ทั้งหมด (บาท)</div><div class="big" id="total"></div>
+<div id="debts"></div>
+<h2>เพิ่มเจ้าหนี้</h2>
+<div class="form"><input id="dname" placeholder="ชื่อเจ้าหนี้" aria-label="ชื่อเจ้าหนี้"><input id="dopen" type="number" inputmode="decimal" placeholder="ยอดค้างตอนนี้" aria-label="ยอดค้างตอนนี้"><button id="addDebt">เพิ่มเจ้าหนี้</button></div>
+</section>
+
+<section id="add">
+<div class="form">
+<select id="cat" aria-label="ประเภท"></select>
+<select id="who" aria-label="เจ้าหนี้"></select>
+<input id="amt" type="number" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" aria-label="จำนวนเงิน">
+<input id="note" placeholder="บันทึกเพิ่ม (ไม่ใส่ก็ได้)" aria-label="บันทึก">
+<button id="addTx" class="on">บันทึก</button>
+<div id="msg" role="status"></div>
+</div>
+</section>
+
+<section id="sum">
+<input type="month" id="month" aria-label="เดือน">
+<div id="report"></div>
+<h2>รายการเดือนนี้</h2>
+<div id="list"></div>
+</section>
+</main>
+<script>
+const EXP=['ค่ากิน','ซื้อของ','เดินทาง','ค่าน้ำ','ค่าไฟ','ค่าโทร','ค่าบ้าน','ให้แม่','ให้แฟน'],IN='รายรับ',BORROW='กดออกมา',PAY='จ่ายหนี้';
+const $=id=>document.getElementById(id),KEY='money-v2';
+let S={debts:[],tx:[]},tab='debt';
+try{const s=localStorage.getItem(KEY);
+ if(s)S=JSON.parse(s);
+ else (JSON.parse(localStorage.getItem('debts-v1'))||[]).forEach((d,n)=>S.debts.push({id:'old'+n,n:d.n,open:d.items.reduce((a,i)=>a+(i.p?0:i.a),0)}));
+}catch(e){}
+if(S.tx.some(x=>x.c==='ค่าน้ำ ไฟ โทร ค่าบ้าน'))EXP.push('ค่าน้ำ ไฟ โทร ค่าบ้าน');
+let ref=null,ready=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(ref&&ready)ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{})};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('th-TH');
+const now=new Date();$('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+[IN,BORROW,PAY,...EXP].forEach(c=>$('cat').add(new Option(c)));
+const add=a=>a.reduce((s,x)=>s+x.a,0);
+const bal=d=>d.open+add(S.tx.filter(x=>x.d===d.id&&x.c===BORROW))-add(S.tx.filter(x=>x.d===d.id&&x.c===PAY));
+function el(t,text,cls){const e=document.createElement(t);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function row(title,value,sub,del){const r=el('div',undefined,'row'),l=el('div',title),v=el('div',value);
+ if(sub)l.append(el('small',sub));
+ if(del){const b=el('button','ลบ');b.onclick=()=>{if(b.textContent==='ลบ'){b.textContent='ยืนยันลบ';return}del();save();render()};v.append(b)}
+ r.append(l,v);return r}
+function quick(c,id){tab='add';$('cat').value=c;render();$('who').value=id;$('amt').focus()}
+function render(){
+ ['debt','add','sum'].forEach(t=>$(t).hidden=t!==tab);
+ document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===tab?'on':'');
+ $('total').textContent=fmt(S.debts.reduce((s,d)=>s+bal(d),0));
+ $('debts').replaceChildren(...S.debts.map(d=>{const box=el('div'),btns=el('div',undefined,'row');
+  [BORROW,PAY].forEach(c=>{const b=el('button',c);b.onclick=()=>quick(c,d.id);btns.append(b)});
+  box.append(row(d.n,fmt(bal(d)),'',()=>{S.debts=S.debts.filter(x=>x!==d)}),btns);return box}));
+ const sel=$('who').value;$('who').replaceChildren(...S.debts.map(d=>new Option(d.n,d.id)));if(sel)$('who').value=sel;
+ $('who').hidden=![BORROW,PAY].includes($('cat').value);
+ const m=$('month').value;let [y,n]=m.split('-').map(Number);if(!--n){n=12;y--}
+ const p=y+'-'+String(n).padStart(2,'0');
+ const get=(mm,cs)=>add(S.tx.filter(x=>x.m===mm&&cs.includes(x.c)));
+ const had=S.tx.some(x=>x.m===p),has=S.tx.some(x=>x.m===m);
+ const line=(t,cs)=>{const a=get(m,cs),d=a-get(p,cs);return row(t,fmt(a),had&&has&&d?(d>0?'เพิ่ม ':'ลด ')+fmt(Math.abs(d))+' จากเดือนก่อน':'')};
+ const diff=get(p,EXP)-get(m,EXP);
+ $('report').replaceChildren(
+  el('p',!has?'ยังไม่มีรายการเดือนนี้':!had?'ยังไม่มีเดือนก่อนให้เทียบ':diff>0?'ใช้น้อยลง '+fmt(diff)+' บาท':diff<0?'ใช้มากขึ้น '+fmt(-diff)+' บาท':'ใช้เท่าเดิม','big'),
+  line('รายรับ',[IN]),line('กดออกมา',[BORROW]),line('รายจ่ายรวม (ไม่รวมหนี้)',EXP),...EXP.map(c=>line('– '+c,[c])),line('จ่ายหนี้',[PAY]),
+  row('เงินเหลือจากรายการเดือนนี้',fmt(get(m,[IN,BORROW])-get(m,[...EXP,PAY]))));
+ $('list').replaceChildren(...S.tx.filter(x=>x.m===m).map(x=>{const d=S.debts.find(k=>k.id===x.d);
+  return row(x.c+(d?' '+d.n:''),fmt(x.a),x.note,()=>{S.tx.splice(S.tx.indexOf(x),1)})}));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+$('cat').onchange=$('month').onchange=()=>render();
+$('addDebt').onclick=()=>{const n=$('dname').value.trim();if(!n){$('dname').focus();return}
+ S.debts.push({id:'d'+Date.now(),n,open:parseFloat($('dopen').value)||0});$('dname').value=$('dopen').value='';save();render()};
+$('addTx').onclick=()=>{const a=parseFloat($('amt').value),c=$('cat').value,debt=[BORROW,PAY].includes(c);
+ if(!(a>0)){$('msg').textContent='ใส่จำนวนเงินก่อน';return}
+ if(debt&&!$('who').value){$('msg').textContent='เพิ่มเจ้าหนี้ในหน้า “หนี้” ก่อน';return}
+ const t=new Date();
+ S.tx.push({m:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),c,a,d:debt?$('who').value:'',note:$('note').value.trim()});
+ $('amt').value=$('note').value='';$('msg').textContent='บันทึก '+c+' '+fmt(a)+' บาทแล้ว';save();render()};
+render();
+(async()=>{try{
+ const user=await claude.use('user'),db=await claude.use('db');if(!user||!db)return;
+ const id=await user.id();if(!id)return;
+ ref=db.doc('data/users/'+id+'/app');
+ const snap=await ref.get();
+ if(snap.exists){const d=snap.data();S={debts:d.debts||[],tx:d.tx||[]};
+  if(S.tx.some(x=>x.c==='ค่าน้ำ ไฟ โทร ค่าบ้าน')&&!EXP.includes('ค่าน้ำ ไฟ โทร ค่าบ้าน'))EXP.push('ค่าน้ำ ไฟ โทร ค่าบ้าน');
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ ready=true;
+ if(!snap.exists&&(S.debts.length||S.tx.length))save();
+ render();
+}catch(e){}})();
+</script>
+</body>
+</html>
